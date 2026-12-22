@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Vyora" parent="Theme.Vyora.Base">
+        <item name="android:windowSplashScreenBackground">@color/vyora_black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon" parent="Theme.Vyora">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_splash</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon.Midnight" parent="Theme.Vyora.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_midnight_splash</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon.Daylight" parent="Theme.Vyora.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_daylight_splash</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon.Onyx" parent="Theme.Vyora.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_onyx_splash</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon.Porcelain" parent="Theme.Vyora.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_porcelain_splash</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon.Graphite" parent="Theme.Vyora.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_graphite_splash</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon.Ocean" parent="Theme.Vyora.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_ocean_splash</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon.Forest" parent="Theme.Vyora.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_forest_splash</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon.Ember" parent="Theme.Vyora.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_ember_splash</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon.Rose" parent="Theme.Vyora.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_rose_splash</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon.Violet" parent="Theme.Vyora.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_violet_splash</item>
+    </style>
+    <style name="Theme.Vyora.SplashIcon.Gold" parent="Theme.Vyora.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_gold_splash</item>
+    </style>
+</resources>

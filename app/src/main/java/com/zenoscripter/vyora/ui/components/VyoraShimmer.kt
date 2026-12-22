@@ -1,0 +1,93 @@
+package com.zenoscripter.vyora.ui.components
+
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
+import com.zenoscripter.vyora.ui.LocalAnimationsEnabled
+import com.zenoscripter.vyora.ui.theme.VyoraPlayerDesign
+import kotlin.math.abs
+
+private const val PulseDurationMs = 1_150
+private const val HoldDurationMs = 620
+private val PulseEasing = CubicBezierEasing(0.25f, 0f, 0.2f, 1f)
+
+object VyoraShimmerDefaults {
+    val Shape: Shape = VyoraPlayerDesign.ShapeXs
+    val Base: Color = Color.White.copy(alpha = 0.055f)
+    val Highlight: Color = Color.White.copy(alpha = 0.07f)
+}
+
+@Composable
+fun rememberVyoraShimmerProgress(active: Boolean = true): State<Float>? {
+    if (!active || !LocalAnimationsEnabled.current) return null
+    val transition = rememberInfiniteTransition(label = "vyora-shimmer")
+    return transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = keyframes {
+                durationMillis = PulseDurationMs + HoldDurationMs
+                0f at 0 using PulseEasing
+                1f at PulseDurationMs
+                1f at PulseDurationMs + HoldDurationMs
+            }
+        ),
+        label = "vyora-shimmer-progress"
+    )
+}
+
+internal fun vyoraPulseStrength(progress: Float): Float = 1f - abs(2f * progress.coerceIn(0f, 1f) - 1f)
+
+fun Modifier.vyoraShimmerSweep(
+    progress: State<Float>?,
+    accent: Color? = null
+): Modifier {
+    if (progress == null) return this
+    val highlight = accent?.copy(alpha = 0.09f) ?: VyoraShimmerDefaults.Highlight
+    return this.drawWithContent {
+        drawContent()
+        val strength = vyoraPulseStrength(progress.value)
+        if (strength > 0f) drawRect(color = highlight, alpha = strength)
+    }
+}
+
+@Composable
+fun Modifier.vyoraShimmer(
+    active: Boolean = true,
+    accent: Color? = null
+): Modifier = vyoraShimmerSweep(rememberVyoraShimmerProgress(active), accent)
+
+@Composable
+fun VyoraSkeletonBlock(
+    width: Dp,
+    height: Dp,
+    modifier: Modifier = Modifier,
+    shape: Shape = VyoraShimmerDefaults.Shape,
+    accent: Color? = null,
+    progress: State<Float>? = rememberVyoraShimmerProgress()
+) {
+    val base = remember(accent) { accent?.copy(alpha = 0.07f) ?: VyoraShimmerDefaults.Base }
+    Box(
+        modifier = modifier
+            .width(width)
+            .height(height)
+            .clip(shape)
+            .background(base)
+            .vyoraShimmerSweep(progress, accent)
+    )
+}

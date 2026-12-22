@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "name": "spotify-editorial-canvas",
+      "url": "https://raw.githubusercontent.com/ZenoScripter/Vyora/editorial-data/catalog/spotify-canvas.json",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+# Vyora desktop field notes
+
+- Every APK feature or fix also ships on Windows and Linux in the same PR
+  (`desktop/core` for data, `desktop/app` for UI). State any platform limit in
+  the PR.
+- Shared i18n under `ui/i18n/**` must not import Android-only types, or desktop
+  stops compiling.
+- VLC owns desktop audio output, so PCM-based features (spectrum visualizer)
+  stay Android-only; output-latency compensation still applies.
+- Desktop Home follows the Android Default skin sections.
+- Logic shared with Android lives as pure Kotlin under `app/src/main/java`
+  and is listed one file at a time in `desktop/core/build.gradle.kts`
+  (`sharedCatalogSources`, plus `sharedAudioTests` for its test). Example:
+  `domain/PlaylistTrackSort.kt` drives playlist sorting on both platforms.
+- Do not run `./gradlew :app:...` and `desktop/gradlew check` at the same
+  time in one checkout. Both build `modules/audio-dsp`, and the parallel run
+  failed `:app:kspDebugKotlin` with `FileNotFoundException` on
+  `vyora-audio-dsp.jar!/META-INF/...kotlin_module`. Run them one after the
+  other.
+- The app icon choice (`DesktopSettings.appIcon`, #1550) reaches every brand
+  surface through `LocalVyoraAppIcon`, and `DesktopLauncherShortcuts` keeps
+  the OS entries in sync on each start. On Windows it rewrites `IconLocation`
+  of the `.lnk` files whose `TargetPath` is the running `Vyora.exe` (Start
+  menu, desktop, pinned taskbar), because an MSI update recreates them with the
+  default icon. jpackage shortcuts are not advertised, so `TargetPath` is the
+  real exe. On Linux it writes a user override of the packaged `.desktop` file
+  in `$XDG_DATA_HOME/applications`, marked `X-Vyora-AppIcon`, and only ever
+  deletes overrides that carry that key. The installer file keeps the default
+  icon: it exists before the user chooses one.
+- Shared Compose UI can also come from `app/src/main/java`: list each file
+  with `include(...)` in the `sharedAndroidSources` block of
+  `desktop/app/build.gradle.kts`. The daily donation goal does this with
+  `data/donation/DonationGoal.kt` and `ui/support/DonationGoalVisuals.kt`.
+  Such files may use only OkHttp, `org.json`, coroutines and Compose
+  Multiplatform APIs, never `android.*` or `BuildConfig`.
+
+## Queue filters and the handoff path (issue #1475, 2026-12)
+
+- `PrefetchPlanner.handoffTrack` and `nextTrack` read the raw next queue item.
+  A skip rule added only to `PlayerQueue.advance` still lets crossfade and
+  prewarm prepare the filtered track, and it plays during the fade. Apply the
+  same skip predicate where the handoff candidate is chosen.
+- Content-filter writes go through `JsonFileStore` and can reach a few hundred
+  KB, so UI callers launch them on `Dispatchers.IO`.
+
+## Fedora RPM dependencies (2026-12)
+
+- jpackage builds the RPM with no VLC dependency, so `dnf install` succeeded and the app had no libVLC. `packageReleaseRpm` now passes `--linux-package-deps`.
+- Compose writes `freeArgs` into the jpackage argfile unquoted. A value with spaces must carry its own double quotes, or jpackage fails with `Invalid Option: [(vlc-plugins-base]`.
+- Fedora 43 splits the plugins: `vlc-plugins-base` (mp4, adaptive, opus, https), `vlc-plugins-extra` (mkv/WebM), `vlc-plugin-ffmpeg` (avcodec) and `vlc-plugin-pulseaudio`. All four are in the official Fedora repositories, not RPM Fusion.
+- Every Fedora name sits behind `(pkg if vlc-libs)` and the base requirement is the soname `libvlc.so.5()(64bit)`, so other RPM distributions keep their own VLC packaging.
+- Verified: `dnf install` on a clean `fedora:43` container pulled the four plugin packages, and `smoke_installed.py` passed every playback and relaunch check. The `fedora` CI job repeats this check.
+- GitHub container jobs run as root with `HOME=/github/home`, which belongs to the runner user, so `pulseaudio -D` fails with `Daemon startup failed`. The smoke step exports `HOME=/root` first; reproduced with podman and a HOME owned by uid 1001.
+- `publish` attaches the RPM only when the `fedora` job succeeded, the same way the Flatpak is optional.
+
+## Flatpak sandbox (issue #1620, 2026-12)
+
+- Inside Flatpak the session bus goes through xdg-dbus-proxy, which closes a
+  client that sends a serial not greater than its previous one (log line
+  `Invalid client serial`). dbus-java 5.2.2 takes the serial when a message is
+  built, not when it is written, so replies and signals built on different
+  threads can reach the socket out of order. Outside Flatpak the bus accepts
+  that, and xdg-dbus-proxy 0.1.6 dropped the check, but 0.1.5 on Ubuntu 24.04
+  still has it. `LinuxMprisService` therefore uses one method-call thread, emits every
+  signal from one collector, and reconnects with backoff when the bus drops.
+- `HOST_XDG_CONFIG_HOME` is empty when the host never set `XDG_CONFIG_HOME`,
+  while `XDG_CONFIG_HOME` points into `~/.var/app/<id>/config`. Host browser
+  profiles are read from `HOST_XDG_CONFIG_HOME`, else `~/.config`.
+- The Flatpak keeps its data in the host `~/.local/share/Vyora` through
+  `--filesystem=xdg-data/Vyora:create`, like DEB and RPM. `AppPaths.linuxRoot`
+  reads `HOST_XDG_DATA_HOME` inside the sandbox for the same reason as above.
+- `JFileChooser` is not a portal, so the sandbox only sees folders the manifest
+  grants. The manifest grants Music and Downloads.
+- `org.freedesktop.Platform` ships no `secret-tool`; the manifest builds
+  libsecret so `SecretBox` finds `/app/bin/secret-tool`.
+- libebml and libmatroska install into `lib64` by default, and VLC then builds
+  without its Matroska demuxer and without an error. The manifest sets
+  `CMAKE_INSTALL_LIBDIR=lib`, and CI fails if a required VLC plugin is missing.
+- The in-app update check is off in Flatpak; updates come from the next bundle.

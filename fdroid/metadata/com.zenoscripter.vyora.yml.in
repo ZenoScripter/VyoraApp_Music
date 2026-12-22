@@ -1,0 +1,45 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Streams and metadata are obtained from YouTube, YouTube Music, and@FDROID_YAML_SPACE@
+      other non-free network services.
+Categories:
+  - Multimedia
+  - Online Media Player
+License: GPL-3.0-only
+AuthorName: ZenoScripter
+SourceCode: https://github.com/ZenoScripter/Vyora
+IssueTracker: https://github.com/ZenoScripter/Vyora/issues
+Changelog: https://github.com/ZenoScripter/Vyora/releases
+
+AutoName: VYORA
+
+RepoType: git
+Repo: https://github.com/ZenoScripter/Vyora.git
+Binaries:@FDROID_YAML_SPACE@
+  https://github.com/ZenoScripter/Vyora/releases/download/fdroid-%v-r6/VYORA-%v-fdroid.apk
+
+Builds:
+  - versionName: @VERSION@
+    versionCode: @VERSION_CODE@
+    commit: @COMMIT@
+    subdir: app
+    gradle:
+      - yes
+    prebuild: sdkmanager "platforms;android-37.0" "platforms;android-37.1"@FDROID_YAML_SPACE@
+      "build-tools;36.0.0"
+    scanignore:
+      - app/build.gradle.kts
+    scandelete:
+      - app/src/upstream/jniLibs
+    gradleprops:
+      - vyoraFdroidBuild=true
+
+AllowedAPKSigningKeys:@FDROID_YAML_SPACE@
+  90221b5db83ec605c349fb256efe6801a4b0f2e6ed5da19e18dba6fa1f23e97b
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[\d.]+$
+UpdateCheckData:@FDROID_YAML_SPACE@
+  gradle.properties|vyoraVersionCode=(\d+)|.|vyoraVersionName=(.+)
+CurrentVersion: @VERSION@
+CurrentVersionCode: @VERSION_CODE@

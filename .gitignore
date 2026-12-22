@@ -1,0 +1,37 @@
+.gradle/
+build/
+.cxx/
+local.properties
+*.keystore
+*.jks
+app/*.jks
+app/*.keystore
+app/build/
+.idea/
+*.iml
+.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.egg-info/
+skills-lock.json
+
+# Generated native runtime projections. Canonical tracked sources live under .agents/.
+/.claude/
+/.codex/
+/graphify-out/
+
+# Project-local AI usage tooling binaries and caches
+/.vyora-tools/
+
+# Local build diagnostics
+/[Bb]uild log.txt
+/.report/
+
+# Local Superpowers planning artifacts
+/docs/superpowers/
+
+# Crowdin screenshot captures
+/.crowdin/

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "527631727880",
+    "project_id": "vyora-11",
+    "storage_bucket": "vyora-11.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:527631727880:android:a8e3126c036953f37900bd",
+        "android_client_info": {
+          "package_name": "com.zenoscripter.vyora"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "527631727880-v1nn12t348l7qpjgnmj2ii0pr4h1u9to.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zenoscripter.vyora",
+            "certificate_hash": "42bc37dbe2f85d86956da8791ff72940455acba0"
+          }
+        },
+        {
+          "client_id": "527631727880-j599tdl0vj32nnd8r0no96mp5ds5ell2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC6TO6jOrPtrcMivvnRdrYbOuMiz56KSQk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "527631727880-j599tdl0vj32nnd8r0no96mp5ds5ell2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

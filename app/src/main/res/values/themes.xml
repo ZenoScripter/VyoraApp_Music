@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Vyora.Base" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/vyora_black</item>
+        <item name="android:navigationBarColor">@color/vyora_black</item>
+        <item name="android:statusBarColor">@color/vyora_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.Vyora" parent="Theme.Vyora.Base" />
+
+    <style name="Theme.Vyora.SplashIcon" parent="Theme.Vyora" />
+    <style name="Theme.Vyora.SplashIcon.Midnight" parent="Theme.Vyora.SplashIcon" />
+    <style name="Theme.Vyora.SplashIcon.Daylight" parent="Theme.Vyora.SplashIcon" />
+    <style name="Theme.Vyora.SplashIcon.Onyx" parent="Theme.Vyora.SplashIcon" />
+    <style name="Theme.Vyora.SplashIcon.Porcelain" parent="Theme.Vyora.SplashIcon" />
+    <style name="Theme.Vyora.SplashIcon.Graphite" parent="Theme.Vyora.SplashIcon" />
+    <style name="Theme.Vyora.SplashIcon.Ocean" parent="Theme.Vyora.SplashIcon" />
+    <style name="Theme.Vyora.SplashIcon.Forest" parent="Theme.Vyora.SplashIcon" />
+    <style name="Theme.Vyora.SplashIcon.Ember" parent="Theme.Vyora.SplashIcon" />
+    <style name="Theme.Vyora.SplashIcon.Rose" parent="Theme.Vyora.SplashIcon" />
+    <style name="Theme.Vyora.SplashIcon.Violet" parent="Theme.Vyora.SplashIcon" />
+    <style name="Theme.Vyora.SplashIcon.Gold" parent="Theme.Vyora.SplashIcon" />
+
+    <style name="Theme.Vyora.Transparent" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>

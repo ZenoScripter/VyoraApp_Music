@@ -1,0 +1,132 @@
+# Vyora Compose field notes
+
+Hard limits and traps found in Vyora Compose code.
+
+## JVM and ART limits
+- `VyoraAppKt` is at the JVM "Class too large" limit. New composables go in new
+  files under `ui/`; move code out before adding.
+- `VyoraUiState` is at the 255-slot constructor/register limit. Adding a field
+  compiles and then fails at startup with `VerifyError`. Put new state in a
+  separate `StateFlow`; `VyoraUiStateRegisterBudgetTest` guards it.
+- CodeFactor flags methods above about 15 complexity; split helpers early.
+
+## State and lists
+- Many `rememberSaveable` values under one composite key restore by position and
+  crash when early returns change the order. Split screens so each branch owns
+  its saveables.
+- Lazy keys must be unique: deduplicate by the same id the list uses as key.
+- The Default skin Home renders through the classic `HomeScreen` builder in
+  `VyoraApp.kt` and through `studioHomeSections`; add sections to both.
+- In #1597, the release mapping showed a `RememberedCoroutineScope` in the
+  Discovery hand's drag `Animatable` slot. The hand now records deltas in a
+  `FloatState`. The draggable state coordinates the return animation with
+  the next gesture.
+- Shadow elevation on concave expressive shapes caused a RenderThread ANR
+  (`computeConcaveShadow`); avoid shadows on those shapes.
+- Use `absoluteOffset` where the offset must ignore RTL mirroring.
+
+## Platform compatibility
+- ICU on API 26-28 rejects `\p{IsLatin}`; use `Character.UnicodeScript`.
+- Wallpaper-derived color and glass blur need explicit fallbacks below API 31.
+
+## Localization
+- Copy ships in every supported language (41 codes plus explicit pt-BR).
+  `require(keys == supportedLocalizationCodes())` checks fail on a missing code.
+- Portuguese and Brazilian Portuguese are different languages. Data-class copy
+  is not adapted by `VyoraBrazilianPortuguese.adapt`; provide explicit pt-BR
+  values (`.forBrazil(code)`).
+- UI copy never names the provider a skin resembles.
+- `PredictiveBackHandler` cancels its coroutine on `onBackCancelled`, on a new
+  `onBackStarted` and on dispose. Never run the commit animation inside that
+  coroutine: launch the collapse and the cancel-restore in a scope that outlives
+  the gesture (`expansionScope`), or the player can freeze mid-collapse (#1400).
+- In activity-compose 1.13, `setBackEnabled(false)` only cleans up an already
+  finished job; it does not cancel an active one.
+- One-time dialogs ("already done") must `commit` their DataStore flag before
+  continuing; `edit` is async and a crash right after the tap loses it (#1397).
+- Category artwork maps (`exploreCategoryArtwork`) must stay distinct: two moods
+  can share the same first playlist. Exclude artwork already used by another
+  category when resolving, re-check inside the state update, and dedupe
+  persisted snapshots on load.
+- Audio-reactive visuals must detect beats on the waveform peak with an instant
+  attack and a ~170 ms release (fast/slow peak flux), not on the compressed
+  mean level: the old Reactive Aura swelled 0.5% on the default preset and
+  users read it as static. A beat should move scale by roughly 8-20% and add a
+  bloom behind the artwork; a steady level must not fire beats.
+- A lazy row fed by two concatenated catalog lists (`homeAlbums +
+  exploreNewReleases`) must dedupe with the same expression as its `key`: one
+  album present in both lists crashed Settings with "Key ... was already used"
+  (#1493, #1494).
+- App text lives in Android XML under `l10n/` and ships as build-time packs
+  (`gradle/vyora-l10n.gradle.kts`), with Crowdin as the only translation
+  source. When migrating a Kotlin table, dump every accessor for all 47
+  languages before and after and require zero missing or different values:
+  runtime adaptations (Brazilian Portuguese rewrites, lambda templates, enum
+  keyed copies) are invisible in the source tables. XML trims leading and
+  trailing spaces like aapt, so a suffix such as ` : 5 titres` needs
+  `\u0020`. A locale file that lacks a `<plurals>` block must not receive an
+  English copy: the English categories would shadow the fallback rule.
+- Launcher icons switch through `activity-alias` entries (#1550). Never rename
+  or remove the default `.diagnostics.VyoraLauncherActivity` alias: launchers
+  and pinned shortcuts resolve it. Alternate aliases stay
+  `android:enabled="false"` in the manifest and are toggled at runtime with
+  `DONT_KILL_APP`, target first, so the app never has zero launcher entries.
+  `LauncherIconReceiver` re-applies the selected alias on
+  `MY_PACKAGE_REPLACED` to repair a half-applied switch. `adb shell pm
+  enable/default-state` cannot change another app's component state
+  (SecurityException), so restore a test device through the Icon Studio
+  screen. Regenerate the adaptive and desktop icon assets with
+  `scripts/generate_launcher_icons.py`, never by hand. Everything that shows
+  the brand follows the chosen icon through `LauncherIconSwitcher.selection`:
+  draw the in-app logo with `rememberVyoraLogoPainter` or
+  `Modifier.vyoraLogoTint` (never `painterResource(R.drawable.vyora_logo)`),
+  and the system splash uses `setSplashScreenTheme`, which Android stores per
+  package for the next cold start. Tinted logos pick the glyph or background
+  colors by surface brightness, so Porcelain stays visible on dark surfaces.
+
+- Settings section labels: `SettingsSectionLabel` lowercases its text in the
+  current locale, so acronyms such as "AI", "KI" or "IA" turn into "Ai". Pass
+  `preserveCase = true` for a label whose translations keep an acronym, and
+  check the rendered label on the emulator, not only the string resource.
+
+- Focus rings and TV mode (#1013). `clickable` creates its indication node the
+  first time focus arrives. If that node is a `FocusEventModifierNode`, the
+  late attach leaves the focus system invalidated and Compose drops every
+  following key event ("Dispatching key event while focus system is
+  invalidated"). A ring used as an `Indication` must collect
+  `FocusInteraction` from its `InteractionSource`; only a ring placed as a
+  normal modifier may observe focus events. Use `VyoraFocusIndication`
+  instead of `indication = null` on anything clickable, `vyoraPointerOnly()`
+  on scrims, and `vyoraSliderFocus()` on sliders.
+- New full-screen overlays use `VyoraOverlayVisibility` or
+  `Modifier.vyoraTvOverlay()`, otherwise the TV remote keeps moving focus on
+  the screen underneath. Remote navigation can be checked without an emulator
+  on the desktop JVM with `ImageComposeScene` and `sendKeyEvent`.
+- TV focus layers sort by `zIndex`, not by opening order: pass an overlay's
+  z through `vyoraTvOverlay(zIndex = ...)` or `VyoraOverlayVisibility(zIndex
+  = ...)` instead of a separate `Modifier.zIndex`, or a screen opened later
+  underneath steals the remote.
+- With the inset focus ring, M3 `Surface`, `Button` and toggles build their
+  ripple from the component shape. A focused control whose shape changes gets
+  a new indication node that never sees the earlier focus event, so the ring
+  disappears. The TV layer re-announces focus shortly after OK/Enter; a shape
+  driven by async state still needs a fixed shape on TV.
+- On TV a fixed footer under a lazy list is unreachable with the D-pad until
+  the list ends. Put the actions beside the content (onboarding side actions)
+  so RIGHT reaches them from any row.
+- Compose text fields hand D-pad keys to focus search only for non-virtual
+  DPAD devices. `adb shell input` events are virtual, so a text field looks
+  like a focus trap on the emulator; a real remote moves on.
+- Entering a nested focus target also runs `onEnter` of every inactive ancestor.
+  A TV overlay composed inside another one must therefore admit focus while it
+  is an ancestor of the top layer (`VyoraTvFocusStack.admits`), and the nested
+  layer cancels `onExit` so the remote cannot step back to the hidden parent.
+- A remote-adjustable value must survive its own callback. If `onValue` rounds
+  to whole seconds or tenths, pass that rounding as the minimum key step, or
+  slow presses round back to the old value and the control looks stuck.
+- An indication node created on a focused control first receives `Unfocus`, so
+  its focus counter must not drop below zero. Compose Multiplatform desktop
+  keeps the same counter in `InputModeFilterInteractionSource` and drops every
+  later `Focus`: on desktop never swap the indication of a focused control.
+- A rectangular ring is cut away by a scalloped or cookie clip. Draw the
+  outline of the clip shape itself (`VyoraShapedFocusIndication`).

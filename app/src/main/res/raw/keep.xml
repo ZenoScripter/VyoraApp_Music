@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- home_hero_nature is looked up by name at runtime (android.resource:// URL), so keep it in release builds. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/home_hero_nature,@drawable/qris_donation" />

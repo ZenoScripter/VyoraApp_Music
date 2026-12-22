@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Vyora
+GenericName=Music Player
+Comment=Stream, download and organize your music
+Exec=vyora %u
+Icon=io.github.ZenoScripter.Vyora
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;player;streaming;lyrics;playlist;
+MimeType=x-scheme-handler/vyora;
+StartupNotify=true
+SingleMainWindow=true

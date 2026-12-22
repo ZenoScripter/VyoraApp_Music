@@ -1,0 +1,28 @@
+package com.zenoscripter.vyora.widget
+
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.Context
+import android.content.Intent
+
+class VyoraWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        VyoraWidgetCenter.render(context)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        when (intent.action) {
+            ACTION_TOGGLE -> VyoraWidgetActions.toggle(this, context)
+            ACTION_NEXT -> VyoraWidgetActions.skip(this, context, forward = true)
+            ACTION_PREVIOUS -> VyoraWidgetActions.skip(this, context, forward = false)
+        }
+    }
+
+    companion object {
+        const val ACTION_TOGGLE = "com.zenoscripter.vyora.widget.TOGGLE"
+        const val ACTION_NEXT = "com.zenoscripter.vyora.widget.NEXT"
+        const val ACTION_PREVIOUS = "com.zenoscripter.vyora.widget.PREVIOUS"
+    }
+}

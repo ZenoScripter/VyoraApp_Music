@@ -1,0 +1,68 @@
+# Codex automatic tooling bootstrap
+
+Vyora treats Codex setup as repository infrastructure rather than a manual checklist. Once the project-local `.codex` layer is trusted, a Codex `SessionStart` hook checks the owner-authorized tooling automatically on `startup` and `resume`.
+
+The bootstrap stays idempotent and fail-open. A missing package manager, unavailable network, or failed install must never disable Codex's native repository tools or block normal coding. Do not add read/search blocking rules. Do not add Token Optimizer or another always-on compression proxy without a separate owner decision. Token savings never override correctness, validation, security evidence, or repository architecture.
+
+## What is automatic
+
+- RTK is verified through the existing pinned Vyora bootstrap and installed only when missing.
+- The focused Matt Pocock Codex skills are installed only when one or more expected global skills are missing.
+- Repository-native `vyora-*` skills need no installation; Codex discovers them directly from `.agents/skills`.
+- claude-mem keeps its existing automatic-on-need policy and is not forced into every session.
+
+## Command rules
+
+`scripts/sync_agent_runtime.py` projects `.agents/codex/rules/vyora.rules`
+to `.codex/rules/vyora.rules`. The rules allow routine Git/GitHub inspection
+and RTK diagnostics. Claude uses the corresponding explicit Bash permissions
+in `.agents/claude/settings.json`. These selected command rules follow the
+approach in [titus-ai](https://github.com/ChrisTitusTech/titus-ai), adapted to
+Vyora's existing runtime projection.
+
+The rules forbid `git reset --hard`, `git clean`, a `git push` that starts with a
+force flag, and `gh repo delete`, with or without the `rtk` prefix for Git. They
+match the start of a command, so `git push origin main --force` still depends on
+the written rule in `AGENTS.md`.
+
+Shells, generic wrappers (`rtk proxy`, `rtk run`), arbitrary `gh api` calls,
+installs, commits, pushes, PR changes, and releases receive no new allow rule.
+Existing sandbox, trust, secret-denial, and owner-authorization requirements
+still apply. Restart the agents after refreshing the projections to load the
+updated configuration.
+
+## First trust
+
+Codex requires review/trust for non-managed project hooks. That trust decision is intentionally not bypassed. After setup, review and trust the project hooks with `/hooks`, then start a new Codex session so project config and lifecycle hooks are loaded from startup. After that first trust, normal sessions require no manual setup command. Changing the hook may cause Codex to request trust again.
+
+## Repair and verification
+
+Windows:
+
+```powershell
+.\scripts\ensure-codex-tooling.ps1
+```
+
+Bash/WSL/Linux/macOS:
+
+```bash
+./scripts/ensure-codex-tooling.sh
+```
+
+Dry-run without installs:
+
+```powershell
+.\scripts\ensure-codex-tooling.ps1 -DryRun
+```
+
+```bash
+./scripts/ensure-codex-tooling.sh --dry-run
+```
+
+A bootstrap failure is diagnostic, not permission to weaken sandboxing, bypass hook trust, disable validation, or block normal coding.
+
+Repository contract check:
+
+```bash
+python3 scripts/validate_codex_bootstrap.py
+```

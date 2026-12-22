@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Vyora</string>
+    <string name="widget_idle_title" translatable="false">VYORA</string>
+    <string name="car_root_title" translatable="false">Vyora</string>
+    <string name="car_flow_title" translatable="false">Flow</string>
+    <string name="car_home_flow_title" translatable="false">Flow Vyora</string>
+    <string name="tile_ambient" translatable="false">Ambient</string>
+    <string name="ambient_dream_label" translatable="false">Vyora Ambient</string>
+    <string name="recognition_notification_channel" translatable="false">Music recognition</string>
+    <string name="widget_studio_mini_name" translatable="false">Vyora Mini</string>
+    <string name="widget_studio_slim_name" translatable="false">Vyora Slim</string>
+    <string name="widget_studio_expressive_name" translatable="false">Vyora Expressive</string>
+    <string name="widget_studio_hero_name" translatable="false">Vyora Artwork Hero</string>
+    <string name="widget_studio_immersive_name" translatable="false">Vyora Immersive</string>
+    <string name="widget_studio_vinyl_name" translatable="false">Vyora Vinyl</string>
+    <string name="widget_studio_quick_name" translatable="false">Vyora Quick Actions</string>
+</resources>
