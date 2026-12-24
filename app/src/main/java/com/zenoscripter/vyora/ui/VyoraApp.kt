@@ -2662,7 +2662,7 @@ fun VyoraApp(
                 accent = yourSoundAccent
             )
             val homeSaveableState = rememberSaveableStateHolder()
-            val dockHidden = state.showSettings || state.interfaceSettings.floatingNav.let { it.enabled && it.hideBottomBar }
+            val dockHidden = com.zenoscripter.vyora.social.SocialChrome.subPageOpen || state.showSettings || state.interfaceSettings.floatingNav.let { it.enabled && it.hideBottomBar }
             val dockMiniMergeable = state.interfaceSettings.dockMorphActive(skinNavigationSettings(navigationStudio.settings).style) &&
                 skinNavigationSettings(navigationStudio.settings).style.supportsDockMorph &&
                 !dockSideBySide && !dockHidden
@@ -2910,7 +2910,8 @@ fun VyoraApp(
                 val dockCompaction = dockState.animatedCompaction(state.animationsEnabled)
                 val compactionProvider: () -> Float = { dockCompaction.value }
                 val miniPlayerVisible = state.currentTrack != null && !state.isSamplesOpen
-                val dockHidden = state.showSettings || state.interfaceSettings.floatingNav.let { it.enabled && it.hideBottomBar }
+                androidx.compose.runtime.SideEffect { com.zenoscripter.vyora.social.SocialChrome.miniVisible = miniPlayerVisible }
+                val dockHidden = com.zenoscripter.vyora.social.SocialChrome.subPageOpen || state.showSettings || state.interfaceSettings.floatingNav.let { it.enabled && it.hideBottomBar }
                 val dockMorph = rememberDockMorph(
                     active = state.interfaceSettings.dockMorphActive(skinNavigationSettings(navigationStudio.settings).style) &&
                         skinNavigationSettings(navigationStudio.settings).style.supportsDockMorph &&
@@ -3157,7 +3158,7 @@ fun VyoraApp(
                     settings = state.interfaceSettings.floatingNav,
                     navigation = skinNavigationSettings(navigationStudio.settings),
                     selected = backgroundTab,
-                    visible = !rootOverlayOpen && !playerVisible && !state.isSamplesOpen,
+                    visible = !rootOverlayOpen && !playerVisible && !state.isSamplesOpen && !com.zenoscripter.vyora.social.SocialChrome.subPageOpen,
                     bottomClearancePx = { selectionChromeHeight.intValue },
                     onSelect = { tab ->
                         dockState.expand()

@@ -78,6 +78,8 @@ object RoomsController {
     private var isHost = false
     private var lastPublishedQueue: List<String> = emptyList()
     private var lastPublishedAtMs = 0L
+    private var lastPublishedPositionMs = 0L
+    private var clockOffsetMs: Long? = null
     private var revision = 0L
     private val profileCache = HashMap<String, Profile?>()
 
@@ -259,6 +261,7 @@ object RoomsController {
         revision = 0L
         lastPublishedQueue = emptyList()
         lastPublishedAtMs = 0L
+        clockOffsetMs = null
         val roomRef = db.collection("rooms").document(id)
         val myName = displayNameOf(uid)
         roomRef.collection("members").document(uid).set(
@@ -374,14 +377,14 @@ object RoomsController {
         val id = currentRoomId ?: return
         val snap = bridge?.snapshot() ?: return
         val now = SystemClock.elapsedRealtime()
-        val queueIds = snap.queue.map { it.id }
+        val queueIds = snap.queue.map { "${it.id}:${it.durationMs}" }
         val info = _room.value
         val queueChanged = queueIds != lastPublishedQueue
         val trackChanged = info == null || info.currentMediaId != snap.currentMediaId || info.currentIndex != snap.currentIndex
         val stateChanged = info == null || info.playWhenReady != snap.playWhenReady ||
             info.shuffle != snap.shuffle || info.repeatMode != snap.repeatMode
         val drifted = info != null && snap.playWhenReady && kotlin.math.abs(
-            (info.positionMs + (System.currentTimeMillis() - info.updatedAtMs).coerceIn(0L, 10_000L)) - snap.positionMs
+            (lastPublishedPositionMs + (now - lastPublishedAtMs)) - snap.positionMs
         ) > 2_000L
         val heartbeatDue = now - lastPublishedAtMs >= HEARTBEAT_MS
         if (!force && !queueChanged && !trackChanged && !stateChanged && !drifted && !heartbeatDue) return
@@ -405,6 +408,7 @@ object RoomsController {
             db.collection("rooms").document(id).update(update).await()
             lastPublishedQueue = queueIds
             lastPublishedAtMs = now
+            lastPublishedPositionMs = snap.positionMs
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -575,7 +579,10 @@ object RoomsController {
 
     private fun applyToPlayer(info: RoomInfo) {
         val playerBridge = bridge ?: return
-        val hostPosition = info.positionMs + if (info.playWhenReady) (System.currentTimeMillis() - info.updatedAtMs).coerceIn(0L, 10_000L) else 0L
+        // Selisih jam antar HP dibuang: pakai selisih terkecil yang pernah teramati.
+        val rawAge = System.currentTimeMillis() - info.updatedAtMs
+        val offset = minOf(clockOffsetMs ?: rawAge, rawAge).also { clockOffsetMs = it }
+        val hostPosition = info.positionMs + if (info.playWhenReady) (rawAge - offset).coerceIn(0L, 10_000L) else 0L
         revision += 1
         val state = JamSessionState(
             sessionId = info.id,

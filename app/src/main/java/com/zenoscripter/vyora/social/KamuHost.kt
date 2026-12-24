@@ -108,6 +108,11 @@ fun KamuHost(
     var page by remember { mutableStateOf(KamuPage.Home) }
     BackHandler(enabled = page != KamuPage.Home) { page = KamuPage.Home }
 
+    androidx.compose.runtime.DisposableEffect(page) {
+        SocialChrome.subPageOpen = page != KamuPage.Home
+        onDispose { SocialChrome.subPageOpen = false }
+    }
+
     AnimatedContent(
         targetState = page,
         transitionSpec = {
@@ -205,7 +210,7 @@ private fun KamuHome(
                             Text(
                                 text = displayName,
                                 color = colors.onSurface,
-                                fontSize = 48.sp,
+                                fontSize = 32.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -273,10 +278,10 @@ private fun KamuHome(
         }
         RoundIconButton(
             onClick = onOpenProfile,
-            size = 64.dp,
+            size = 46.dp,
             modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 16.dp, top = 8.dp)
         ) {
-            Icon(Icons.Rounded.Person, contentDescription = "Profil dan teman", modifier = Modifier.size(30.dp))
+            Icon(Icons.Rounded.Person, contentDescription = "Profil dan teman", modifier = Modifier.size(22.dp))
         }
     }
 

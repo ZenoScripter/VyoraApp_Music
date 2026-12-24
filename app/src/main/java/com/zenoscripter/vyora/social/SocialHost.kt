@@ -120,7 +120,7 @@ fun SocialHost(activity: Activity, onClose: () -> Unit, onOpenJam: () -> Unit = 
             !checked -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-            u == null -> Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = 84.dp)) {
+            u == null -> Box(Modifier.fillMaxSize().statusBarsPadding().aboveBottomBar()) {
                 SetupAccountStage(onDone = {}, onSkip = onClose)
             }
             needsProfile -> Box(Modifier.statusBarsPadding().aboveBottomBar()) {

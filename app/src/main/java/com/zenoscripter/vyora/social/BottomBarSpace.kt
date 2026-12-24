@@ -1,13 +1,23 @@
 package com.zenoscripter.vyora.social
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
-/** Ruang di atas tab bar melayang; dilepas saat keyboard terbuka. */
+/** Status navigasi bawah untuk halaman sosial. */
+object SocialChrome {
+    var subPageOpen by mutableStateOf(false)
+    var miniVisible by mutableStateOf(false)
+}
+
+/** Ruang untuk mini player; naik/turun beranimasi, dilepas saat keyboard terbuka. */
 @Composable
-fun Modifier.aboveBottomBar(): Modifier =
-    if (WindowInsets.ime.getBottom(LocalDensity.current) > 0) this
-    else navigationBarsPadding().padding(bottom = 84.dp)
+fun Modifier.aboveBottomBar(): Modifier {
+    val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val space by animateDpAsState(if (SocialChrome.miniVisible) 80.dp else 0.dp, tween(320), label = "mini-space")
+    return if (keyboard) this else navigationBarsPadding().padding(bottom = space)
+}

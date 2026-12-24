@@ -2,6 +2,9 @@
 
 package com.zenoscripter.vyora.social.rooms
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.heightIn
 import com.zenoscripter.vyora.social.aboveBottomBar
 import android.app.Activity
@@ -470,8 +473,9 @@ private fun RoomScreen(hooks: RoomsHooks, onBack: () -> Unit, onLeave: () -> Uni
 
     val track = room.currentTrack
     val position by produceState(room.positionMs, room) {
+        val start = android.os.SystemClock.elapsedRealtime()
         while (true) {
-            value = room.positionMs + if (room.playWhenReady) (System.currentTimeMillis() - room.updatedAtMs).coerceIn(0L, 12_000L) else 0L
+            value = room.positionMs + if (room.playWhenReady) (android.os.SystemClock.elapsedRealtime() - start).coerceAtMost(12_000L) else 0L
             delay(400)
         }
     }
@@ -499,11 +503,11 @@ private fun RoomScreen(hooks: RoomsHooks, onBack: () -> Unit, onLeave: () -> Uni
 
         // Now playing
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            TrackArt(track?.thumbnailUrl.orEmpty(), 124.dp)
+            TrackArt(track?.thumbnailUrl.orEmpty(), 84.dp)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(track?.title ?: "Belum ada lagu", fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(track?.artist ?: if (isHost) "Tambah lagu untuk memulai" else "Menunggu host memutar lagu", color = colors.onSurfaceVariant, fontSize = 19.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(track?.title ?: "Belum ada lagu", fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(track?.artist ?: if (isHost) "Tambah lagu untuk memulai" else "Menunggu host memutar lagu", color = colors.onSurfaceVariant, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(10.dp))
                 val duration = (track?.durationMs ?: 0L).coerceAtLeast(1L)
                 LinearProgressIndicator(
@@ -520,9 +524,9 @@ private fun RoomScreen(hooks: RoomsHooks, onBack: () -> Unit, onLeave: () -> Uni
         if (canControl && track != null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { RoomsController.control("previous") }) { Icon(Icons.Rounded.SkipPrevious, contentDescription = "Sebelumnya", modifier = Modifier.size(32.dp)) }
-                Surface(onClick = { RoomsController.control(if (room.playWhenReady) "pause" else "play") }, shape = CircleShape, color = colors.onSurface, modifier = Modifier.size(60.dp)) {
+                Surface(onClick = { RoomsController.control(if (room.playWhenReady) "pause" else "play") }, shape = CircleShape, color = colors.onSurface, modifier = Modifier.size(46.dp)) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(if (room.playWhenReady) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = null, tint = colors.surface, modifier = Modifier.size(34.dp))
+                        Icon(if (room.playWhenReady) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = null, tint = colors.surface, modifier = Modifier.size(26.dp))
                     }
                 }
                 IconButton(onClick = { RoomsController.control("next") }) { Icon(Icons.Rounded.SkipNext, contentDescription = "Berikutnya", modifier = Modifier.size(32.dp)) }
@@ -536,8 +540,8 @@ private fun RoomScreen(hooks: RoomsHooks, onBack: () -> Unit, onLeave: () -> Uni
                 room.everyoneControls -> "Semua boleh mengatur musik"
                 else -> "${room.hostName} yang mengatur musik"
             },
-            color = colors.onSurfaceVariant, fontSize = 18.sp,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            color = colors.onSurfaceVariant, fontSize = 13.sp,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
         )
         LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             items(members.take(6), key = { it.uid }) { member -> MemberChip(member) }
@@ -566,10 +570,10 @@ private fun RoomScreen(hooks: RoomsHooks, onBack: () -> Unit, onLeave: () -> Uni
 
         // Chat
         Row(
-            Modifier.fillMaxWidth().clickable { chatOpen = !chatOpen }.padding(horizontal = 20.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().clickable { chatOpen = !chatOpen }.padding(horizontal = 20.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Obrolan ruang", fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Obrolan ruang", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Icon(if (chatOpen) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null)
         }
         if (chatOpen) {
@@ -602,8 +606,8 @@ private fun RoomScreen(hooks: RoomsHooks, onBack: () -> Unit, onLeave: () -> Uni
             )
         } else {
             Spacer(Modifier.weight(1f))
+            Spacer(Modifier.aboveBottomBar())
         }
-        Spacer(Modifier.height(96.dp))
     }
 
     when (sheet) {
@@ -620,9 +624,9 @@ private fun MemberChip(member: RoomMember) {
     val profile by produceState<Profile?>(null, member.uid) { value = RoomsController.profileOf(member.uid) }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(68.dp)) {
         Box {
-            ProfileAvatar(name = member.name, photo = profile?.photo.orEmpty(), size = 56.dp)
+            ProfileAvatar(name = member.name, photo = profile?.photo.orEmpty(), size = 40.dp)
             if (member.isHost) {
-                Text("👑", fontSize = 16.sp, modifier = Modifier.align(Alignment.TopEnd))
+                CrownBadge(Modifier.align(Alignment.TopEnd))
             }
         }
         Text(
@@ -637,7 +641,7 @@ private fun ActionButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
     val colors = MaterialTheme.colorScheme
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(86.dp)) {
         Box {
-            Surface(onClick = onClick, shape = CircleShape, color = colors.surface, shadowElevation = 2.dp, modifier = Modifier.size(60.dp)) {
+            Surface(onClick = onClick, shape = CircleShape, color = colors.surface, shadowElevation = 1.dp, modifier = Modifier.size(44.dp)) {
                 Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = label) }
             }
             if (badge > 0) {
@@ -648,7 +652,7 @@ private fun ActionButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text(label, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -681,7 +685,6 @@ private fun PublicChat(uid: String?, onJoinRoom: (String) -> Unit) {
                 }
             )
         }
-        Spacer(Modifier.height(96.dp))
     }
 }
 
@@ -714,39 +717,80 @@ private fun ChatList(
         items(messages, key = { it.id }) { message ->
             val mine = message.uid == me
             var menu by remember { mutableStateOf(false) }
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
-                if (!mine) Text(message.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(start = 6.dp, bottom = 2.dp))
-                Box {
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = if (mine) colors.primaryContainer else colors.surface,
-                        modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { menu = true })
-                    ) {
-                        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                            if (message.replyToText.isNotBlank()) {
-                                Row(Modifier.padding(bottom = 6.dp)) {
-                                    Box(Modifier.width(3.dp).height(34.dp).background(colors.onSurface.copy(alpha = 0.6f)))
-                                    Spacer(Modifier.width(8.dp))
-                                    Column {
-                                        Text(message.replyToName, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                        Text(message.replyToText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val profile by produceState<Profile?>(null, message.uid) { value = RoomsController.profileOf(message.uid) }
+            var drag by remember { mutableStateOf(0f) }
+            val shift by androidx.compose.animation.core.animateFloatAsState(drag, label = "swipe-reply")
+            Row(
+                Modifier.fillMaxWidth()
+                    .pointerInput(message.id) {
+                        detectHorizontalDragGestures(
+                            onDragEnd = { if (drag > 90f) onReply(message); drag = 0f },
+                            onDragCancel = { drag = 0f }
+                        ) { _, amount -> drag = (drag + amount).coerceIn(0f, 140f) }
+                    }
+                    .graphicsLayer { translationX = shift },
+                horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
+                verticalAlignment = Alignment.Bottom
+            ) {
+                if (!mine) {
+                    ProfileAvatar(name = message.name, photo = profile?.photo.orEmpty(), size = 32.dp)
+                    Spacer(Modifier.width(8.dp))
+                }
+                Column(Modifier.widthIn(max = 260.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
+                    if (!mine) Text(message.name, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, bottom = 2.dp))
+                    Box {
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = if (mine) colors.primaryContainer else colors.surfaceContainerLowest,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f)),
+                            modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { menu = true })
+                        ) {
+                            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                                if (message.replyToText.isNotBlank()) {
+                                    Column(
+                                        Modifier.padding(bottom = 4.dp).clip(RoundedCornerShape(8.dp))
+                                            .background(colors.onSurface.copy(alpha = 0.07f))
+                                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(message.replyToName, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text(message.replyToText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                            }
-                            Text(message.text, fontSize = 18.sp)
-                            if (message.isInvite) {
-                                Spacer(Modifier.height(8.dp))
-                                Button(onClick = { onJoinRoom(message.inviteRoomId) }) { Text("Gabung ${message.inviteRoomName}") }
+                                if (message.isInvite) {
+                                    Text("Dengar Bersama", fontSize = 12.sp, color = colors.onSurfaceVariant)
+                                    Text(message.inviteRoomName, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                    Text(message.text, fontSize = 13.sp)
+                                    TextButton(onClick = { onJoinRoom(message.inviteRoomId) }) { Text("Gabung", fontWeight = FontWeight.Bold) }
+                                } else {
+                                    Text(message.text, fontSize = 15.sp)
+                                }
                             }
                         }
-                    }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Balas") }, onClick = { menu = false; onReply(message) })
-                        if (canPin && !message.isInvite) DropdownMenuItem(text = { Text("Sematkan") }, onClick = { menu = false; onPin(message) })
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(text = { Text("Balas") }, onClick = { menu = false; onReply(message) })
+                            if (canPin && !message.isInvite) DropdownMenuItem(text = { Text("Sematkan") }, onClick = { menu = false; onPin(message) })
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+/** Mahkota host digambar sendiri (bukan emoji). */
+@Composable
+private fun CrownBadge(modifier: Modifier = Modifier) {
+    val fill = MaterialTheme.colorScheme.onSurface
+    androidx.compose.foundation.Canvas(modifier.size(18.dp, 14.dp).graphicsLayer { rotationZ = 18f }) {
+        val w = size.width
+        val h = size.height
+        val crown = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * 0.12f, h * 0.78f); lineTo(0f, h * 0.18f); lineTo(w * 0.3f, h * 0.46f)
+            lineTo(w * 0.5f, 0f); lineTo(w * 0.7f, h * 0.46f); lineTo(w, h * 0.18f)
+            lineTo(w * 0.88f, h * 0.78f); close()
+        }
+        drawPath(crown, fill)
+        drawRect(fill, androidx.compose.ui.geometry.Offset(w * 0.14f, h * 0.86f), androidx.compose.ui.geometry.Size(w * 0.72f, h * 0.14f))
     }
 }
 

@@ -2346,7 +2346,10 @@ class VyoraViewModel(application: Application) : AndroidViewModel(application) {
     private fun jamPlaybackSnapshot(): JamPlaybackSnapshot {
         val current = _state.value
         return JamPlaybackSnapshot(
-            queue = current.queue.take(JamSessionState.MAX_QUEUE_SIZE).map(::toJamTrack),
+            queue = current.queue.take(JamSessionState.MAX_QUEUE_SIZE).mapIndexed { index, track ->
+                val item = toJamTrack(track)
+                if (index == current.queueCurrentIndex && item.durationMs <= 0L) item.copy(durationMs = current.durationMs.coerceAtLeast(0L)) else item
+            },
             currentIndex = current.queueCurrentIndex,
             currentMediaId = current.currentTrack?.id.orEmpty(),
             positionMs = player.positionMs.coerceAtLeast(0L),
@@ -2394,6 +2397,8 @@ class VyoraViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private var lastRemoteSeekAtMs = 0L
+
     private fun applyJamRemoteState(state: JamSessionState) {
         if (_state.value.jam.isHost) return
         val desiredIds = state.queue.map(JamTrack::id)
@@ -2434,7 +2439,12 @@ class VyoraViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         if (_state.value.isPlaying != state.playWhenReady) togglePlayLocal()
-        if (JamPlaybackSync.shouldSeek(player.positionMs, predicted, state.playWhenReady)) {
+        // Jeda antar-seek supaya tamu sempat buffering, tidak terus melompat.
+        val now = SystemClock.elapsedRealtime()
+        val farOff = kotlin.math.abs(player.positionMs - predicted) > 8_000L
+        if ((farOff || now - lastRemoteSeekAtMs > 6_000L) &&
+            JamPlaybackSync.shouldSeek(player.positionMs, predicted, state.playWhenReady)) {
+            lastRemoteSeekAtMs = now
             seekToPositionMs(predicted)
         }
     }
