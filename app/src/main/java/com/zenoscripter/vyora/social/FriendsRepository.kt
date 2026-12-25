@@ -86,6 +86,18 @@ object FriendsRepository {
         batch.delete(db.collection("friends").document(me).collection("list").document(friendUid))
         batch.delete(db.collection("friends").document(friendUid).collection("list").document(me))
         batch.commit().await()
+        deleteChat(me, friendUid)
+        deleteChat(friendUid, me)
+    }
+
+    private suspend fun deleteChat(owner: String, other: String) {
+        val thread = db.collection("chats").document(owner).collection("with").document(other)
+        thread.collection("messages").get().await().documents.chunked(400).forEach { part ->
+            val wipe = db.batch()
+            part.forEach { wipe.delete(it.reference) }
+            wipe.commit().await()
+        }
+        thread.delete().await()
     }
 }
 

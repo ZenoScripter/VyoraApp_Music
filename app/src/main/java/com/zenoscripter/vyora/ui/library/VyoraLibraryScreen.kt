@@ -919,7 +919,7 @@ private fun VyoraLibraryBrowseScreen(
             } else item(key = "library-title") {
                 com.zenoscripter.vyora.ui.VyoraTopLevelSearchRow(
                     onSearch = viewModel::openSearch.takeIf { !libraryFrost && libraryRadioSkin && category == LibraryCategory.Overview },
-                    onJam = viewModel::openJam.takeIf { libraryRadioSkin && category == LibraryCategory.Overview }
+                    onRadio = com.zenoscripter.vyora.social.SocialChrome.openRadio.takeIf { category == LibraryCategory.Overview }
                 ) {
                     Box(Modifier.weight(1f)) {
                         LibraryHero(

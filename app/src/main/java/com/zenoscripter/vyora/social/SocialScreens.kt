@@ -1,5 +1,13 @@
 package com.zenoscripter.vyora.social
 
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.PersonRemove
+import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.imePadding
@@ -139,6 +147,8 @@ fun FriendsScreen(me: String, onOpenChat: (FriendEntry) -> Unit) {
     val friends by FriendsRepository.friends(me).collectAsState(initial = emptyList())
     var query by remember { mutableStateOf("") }
     var found by remember { mutableStateOf<Profile?>(null) }
+    var viewing by remember { mutableStateOf<String?>(null) }
+    var removing by remember { mutableStateOf<FriendEntry?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
 
     LazyColumn(Modifier.fillMaxSize().padding(20.dp)) {
@@ -193,18 +203,28 @@ fun FriendsScreen(me: String, onOpenChat: (FriendEntry) -> Unit) {
         item { Text("Daftar teman", Modifier.padding(top = 20.dp), fontWeight = FontWeight.SemiBold) }
         if (friends.isEmpty()) item { Text("Belum ada teman. Cari username temanmu di atas.", Modifier.padding(top = 6.dp)) }
         items(friends, key = { "f-${it.uid}" }) { f ->
-            SectionCard {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onOpenChat(f) }) {
-                    ProfileAvatar(f.displayName.ifBlank { f.username }, f.photo)
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(f.displayName.ifBlank { "@${f.username}" }, fontWeight = FontWeight.SemiBold)
-                        Text("@${f.username}")
-                    }
-                    TextButton(onClick = { onOpenChat(f) }) { Text("Chat") }
-                    TextButton(onClick = { scope.launch { FriendsRepository.remove(me, f.uid) } }) { Text("Hapus") }
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(24.dp))
+                    .background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.surfaceContainerLow)))
+                    .clickable { viewing = f.uid }
+                    .padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ProfileAvatar(f.displayName.ifBlank { f.username }, f.photo, size = 50.dp)
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(f.displayName.ifBlank { "@${f.username}" }, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text("@${f.username}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
+                FilledTonalIconButton(onClick = { onOpenChat(f) }) { Icon(Icons.AutoMirrored.Rounded.Chat, "Chat") }
+                IconButton(onClick = { removing = f }) { Icon(Icons.Rounded.PersonRemove, "Hapus", tint = MaterialTheme.colorScheme.error) }
             }
         }
+    }
+    viewing?.let { ProfileSheet(it) { viewing = null } }
+    removing?.let { f ->
+        ConfirmDialog("Hapus teman?", "${f.displayName.ifBlank { f.username }} dan obrolan kalian akan dihapus.", onYes = {
+            scope.launch { runCatching { FriendsRepository.remove(me, f.uid) }.onFailure { message = "Gagal menghapus: ${it.message}" } }
+        }, onDismiss = { removing = null })
     }
 }
 

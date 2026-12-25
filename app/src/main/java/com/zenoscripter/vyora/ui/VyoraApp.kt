@@ -2387,6 +2387,14 @@ fun VyoraApp(
     }
     val otherRootOverlayOpen = showYoutubeMusic || showLanguageRestartDialog || state.youtubeEngagement.comments.visible || state.showRecognition || state.showJam || state.showThemeStudio || state.showLyricsStudio || state.showHomeStudio || miniPlayerStudio.visible || navigationStudio.visible || state.showYourSound || state.showListeningInsights || state.showListeningRecap || state.sharedMediaPreview != null || showDownloadsFolder || state.playlistHitPreview != null || state.openPlaylist != null || state.showAlbum || state.showArtist || state.showQueue || state.showLyrics || state.showAudioQualityPanel
     val rootOverlayOpen = otherRootOverlayOpen || state.showSettings || musicExperience != null
+    com.zenoscripter.vyora.social.SocialChrome.openRadio = { viewModel.selectTab(VyoraTab.Radio) }
+    val historyContext = LocalContext.current.applicationContext
+    LaunchedEffect(Unit) {
+        while (true) {
+            com.zenoscripter.vyora.data.CloudHistory.sync(historyContext)
+            kotlinx.coroutines.delay(120_000L)
+        }
+    }
     val settingsDockVisible = state.showSettings && !otherRootOverlayOpen
     BackHandler(enabled = rootOverlayOpen || state.selectedTab != VyoraTab.Home) {
         if (musicExperience != null) {

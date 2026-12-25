@@ -7198,6 +7198,18 @@ class VyoraViewModel(application: Application) : AndroidViewModel(application) {
         updateWidget()
     }
 
+    private suspend fun resolveOrSearch(track: Track): Track = try {
+        resolver.resolve(track)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (first: Throwable) {
+        Timber.w(first, "Resolve failed, searching again")
+        val match = searchSongs("${track.title} ${track.artist}", 5)
+            .firstOrNull { it.id != track.id && it.title.equals(track.title, ignoreCase = true) }
+            ?: throw first
+        resolver.resolve(match).copy(id = track.id)
+    }
+
     private fun startResolve(track: Track, autoRetryWhenOffline: Boolean = false, startPaused: Boolean = false) {
         if (com.zenoscripter.vyora.data.locallibrary.LocalModePolicy.isEnabled() && !isTrackAllowedInLocalMode(track, _state.value)) {
             _state.update { it.copy(isResolving = false, isPlaying = false) }
@@ -7300,7 +7312,7 @@ class VyoraViewModel(application: Application) : AndroidViewModel(application) {
         request: PlaybackResolveRequest
     ) {
         val playable = try {
-            localDownloadedTrack(track) ?: resolver.resolve(track)
+            localDownloadedTrack(track) ?: resolveOrSearch(track)
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             if (isCurrentPlaybackRequest(request.id)) {

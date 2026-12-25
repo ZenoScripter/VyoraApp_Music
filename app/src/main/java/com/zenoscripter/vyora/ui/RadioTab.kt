@@ -81,7 +81,7 @@ internal fun vyoraBarTabs(
 ): List<VyoraTab> = when {
     localMode -> com.zenoscripter.vyora.data.locallibrary.localModeBarTabs(order)
     radioReplacesSearch -> order.filterNot { it == VyoraTab.Search || it == VyoraTab.Radio } + VyoraTab.Radio
-    else -> order
+    else -> order.filterNot { it == VyoraTab.Radio }
 }
 
 internal fun navStudioRows(order: List<VyoraTab>, radioReplacesSearch: Boolean): List<VyoraTab> =
@@ -122,11 +122,16 @@ internal fun VyoraTopLevelSearchRow(
     onSearch: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onJam: (() -> Unit)? = null,
+    onRadio: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         content()
         if (onJam != null) VyoraTopBarJamAction(onJam)
+        if (onRadio != null) {
+            if (VyoraSkinManagesLayout) IconButton(onClick = onRadio, modifier = Modifier.size(48.dp)) { Icon(Icons.Rounded.Radio, "Radio", tint = VyoraText) }
+            else HomeHeaderIconButton(icon = Icons.Rounded.Radio, contentDescription = "Radio", polygon = MaterialShapes.Square, onClick = onRadio)
+        }
         if (onSearch != null) VyoraTopBarSearchAction(onSearch)
     }
 }

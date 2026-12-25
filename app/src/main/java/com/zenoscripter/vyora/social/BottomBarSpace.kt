@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 object SocialChrome {
     var subPageOpen by mutableStateOf(false)
     var miniVisible by mutableStateOf(false)
+    var openRadio: (() -> Unit)? = null
 }
 
 /** Ruang untuk mini player; naik/turun beranimasi, dilepas saat keyboard terbuka. */
@@ -19,5 +20,5 @@ object SocialChrome {
 fun Modifier.aboveBottomBar(): Modifier {
     val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val space by animateDpAsState(if (SocialChrome.miniVisible) 80.dp else 0.dp, tween(320), label = "mini-space")
-    return if (keyboard) this else navigationBarsPadding().padding(bottom = space)
+    return if (keyboard) imePadding() else navigationBarsPadding().padding(bottom = space)
 }

@@ -467,9 +467,31 @@ private fun RoomScreen(hooks: RoomsHooks, onBack: () -> Unit, onLeave: () -> Uni
     val isHost = RoomsController.currentUid == room.hostUid
     val canControl = isHost || room.everyoneControls
     var sheet by remember { mutableStateOf<RoomSheet?>(null) }
-    var chatOpen by remember { mutableStateOf(true) }
+    var chatOpen by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var replyTo by remember { mutableStateOf<RoomMessage?>(null) }
+
+    if (chatOpen) {
+        androidx.activity.compose.BackHandler { chatOpen = false }
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { chatOpen = false }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Kembali") }
+                Text("Obrolan ruang", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+            if (room.pinnedText.isNotBlank()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${room.pinnedName}: ${room.pinnedText}", maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    if (isHost) IconButton(onClick = { RoomsController.pinMessage(null) }) { Icon(Icons.Rounded.Close, contentDescription = "Lepas sematan") }
+                }
+            }
+            ChatList(messages = messages, canPin = isHost, onReply = { replyTo = it }, onPin = { RoomsController.pinMessage(it) }, onJoinRoom = {}, modifier = Modifier.weight(1f))
+            ChatInput(replyTo = replyTo, onClearReply = { replyTo = null }, onSend = { text ->
+                RoomsController.sendMessage(text, replyTo)
+                replyTo = null
+            })
+        }
+        return
+    }
 
     val track = room.currentTrack
     val position by produceState(room.positionMs, room) {
@@ -568,45 +590,8 @@ private fun RoomScreen(hooks: RoomsHooks, onBack: () -> Unit, onLeave: () -> Uni
         Spacer(Modifier.height(10.dp))
         HorizontalDivider()
 
-        // Chat
-        Row(
-            Modifier.fillMaxWidth().clickable { chatOpen = !chatOpen }.padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Obrolan ruang", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Icon(if (chatOpen) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null)
-        }
-        if (chatOpen) {
-            if (room.pinnedText.isNotBlank()) {
-                Row(Modifier.fillMaxWidth().background(colors.surface).padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.width(3.dp).height(36.dp).background(colors.onSurface))
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("📌 ${room.pinnedName}", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        Text(room.pinnedText, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 15.sp)
-                    }
-                    if (isHost) IconButton(onClick = { RoomsController.pinMessage(null) }) { Icon(Icons.Rounded.Close, contentDescription = "Lepas sematan") }
-                }
-            }
-            ChatList(
-                messages = messages,
-                canPin = isHost,
-                onReply = { replyTo = it },
-                onPin = { RoomsController.pinMessage(it) },
-                onJoinRoom = {},
-                modifier = Modifier.weight(1f)
-            )
-            ChatInput(
-                replyTo = replyTo,
-                onClearReply = { replyTo = null },
-                onSend = { text ->
-                    RoomsController.sendMessage(text, replyTo)
-                    replyTo = null
-                }
-            )
-        } else {
-            Spacer(Modifier.weight(1f))
-            Spacer(Modifier.aboveBottomBar())
+        Button(onClick = { chatOpen = true }, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp).height(52.dp)) {
+            Text("Buka obrolan ruang", fontWeight = FontWeight.Bold)
         }
     }
 
@@ -700,6 +685,13 @@ private fun ChatList(
     val colors = MaterialTheme.colorScheme
     val listState = rememberLazyListState()
     val me = RoomsController.currentUid
+    var viewing by remember { mutableStateOf<String?>(null) }
+    viewing?.let { com.zenoscripter.vyora.social.ProfileSheet(it) { viewing = null } }
+    val hidden by produceState(emptySet<String>(), me, viewing, messages.size) {
+        if (me != null) value = messages.map { it.uid }.distinct()
+            .filter { it != me && runCatching { com.zenoscripter.vyora.social.SocialExtras.isBlocked(me, it) }.getOrDefault(false) }
+            .toSet()
+    }
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
     }
@@ -714,7 +706,7 @@ private fun ChatList(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        items(messages, key = { it.id }) { message ->
+        items(messages.filterNot { it.uid in hidden }, key = { it.id }) { message ->
             val mine = message.uid == me
             var menu by remember { mutableStateOf(false) }
             val profile by produceState<Profile?>(null, message.uid) { value = RoomsController.profileOf(message.uid) }
@@ -733,7 +725,7 @@ private fun ChatList(
                 verticalAlignment = Alignment.Bottom
             ) {
                 if (!mine) {
-                    ProfileAvatar(name = message.name, photo = profile?.photo.orEmpty(), size = 32.dp)
+                    ProfileAvatar(name = message.name, photo = profile?.photo.orEmpty(), size = 32.dp, modifier = Modifier.clickable { viewing = message.uid })
                     Spacer(Modifier.width(8.dp))
                 }
                 Column(Modifier.widthIn(max = 260.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {

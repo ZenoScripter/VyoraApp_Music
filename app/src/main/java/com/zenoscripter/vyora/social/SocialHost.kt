@@ -75,6 +75,9 @@ fun SocialHost(activity: Activity, onClose: () -> Unit, onOpenJam: () -> Unit = 
         checked = true
     }
 
+    var askSignOut by remember { mutableStateOf(false) }
+    if (askSignOut) ConfirmDialog("Keluar akun?", "Kamu harus masuk lagi untuk memakai fitur teman.", onYes = { AccountService.signOut() }, onDismiss = { askSignOut = false })
+
     BackHandler(enabled = chatWith != null) { chatWith = null }
 
     Column(Modifier.fillMaxSize()) {
@@ -96,7 +99,7 @@ fun SocialHost(activity: Activity, onClose: () -> Unit, onOpenJam: () -> Unit = 
                         Text(me.displayName.ifBlank { me.username }, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         Text("@${me.username}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    TextButton(onClick = { AccountService.signOut() }) { Text("Keluar", color = MaterialTheme.colorScheme.error) }
+                    TextButton(onClick = { askSignOut = true }) { Text("Keluar", color = MaterialTheme.colorScheme.error) }
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(4.dp)) {
@@ -170,11 +173,11 @@ private fun ChatThreadsList(me: String, onOpen: (FriendEntry) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         items(threads, key = { it.uid }) { t ->
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 10.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(12.dp)
-                    .then(Modifier.clickable { onOpen(FriendEntry(t.uid, t.username, t.displayName, t.photo)) }),
+                Modifier.fillMaxWidth().padding(vertical = 5.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.surfaceContainerLow)))
+                    .clickable { onOpen(FriendEntry(t.uid, t.username, t.displayName, t.photo)) }
+                    .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ProfileAvatar(t.displayName.ifBlank { t.username }, t.photo)

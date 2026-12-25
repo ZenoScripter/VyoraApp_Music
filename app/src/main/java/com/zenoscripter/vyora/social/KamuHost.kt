@@ -108,6 +108,11 @@ fun KamuHost(
     var page by remember { mutableStateOf(KamuPage.Home) }
     BackHandler(enabled = page != KamuPage.Home) { page = KamuPage.Home }
 
+    androidx.compose.runtime.LaunchedEffect(pulse, page) {
+        val me = AccountService.currentUid
+        if (me != null) runCatching { SocialExtras.publishStats(me, pulse) }
+    }
+
     androidx.compose.runtime.DisposableEffect(page) {
         SocialChrome.subPageOpen = page != KamuPage.Home
         onDispose { SocialChrome.subPageOpen = false }
