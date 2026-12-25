@@ -117,6 +117,7 @@ internal fun VyoraTopBarSearchAction(onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun VyoraTopLevelSearchRow(
     onSearch: (() -> Unit)?,
