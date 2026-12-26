@@ -12,7 +12,7 @@ internal enum class OnboardingStep {
     fun next(): OnboardingStep = when (this) {
         Intro -> Language
         Language -> Appearance
-        Appearance -> Profile
+        Appearance -> Taste
         Profile -> Taste
         Taste -> Account
         Account -> YoutubeMusic
@@ -24,7 +24,7 @@ internal enum class OnboardingStep {
         Language -> Intro
         Appearance -> Language
         Profile -> Appearance
-        Taste -> Profile
+        Taste -> Appearance
         Account -> Taste
         YoutubeMusic -> Account
     }
@@ -38,7 +38,7 @@ internal fun onboardingPrimaryEnabled(
 internal fun onboardingShowsChrome(step: OnboardingStep): Boolean = step != OnboardingStep.Intro
 
 internal fun onboardingProgressSteps(): List<OnboardingStep> =
-    OnboardingStep.entries.filter(::onboardingShowsChrome)
+    OnboardingStep.entries.filter { it != OnboardingStep.Profile && onboardingShowsChrome(it) }
 
 internal fun onboardingProgressIndex(step: OnboardingStep): Int =
     onboardingProgressSteps().indexOf(step).coerceAtLeast(0)

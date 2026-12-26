@@ -2392,6 +2392,11 @@ fun VyoraApp(
     LaunchedEffect(Unit) {
         while (true) {
             com.zenoscripter.vyora.data.CloudHistory.sync(historyContext)
+            // Nama di aplikasi mengikuti nama tampilan akun.
+            com.zenoscripter.vyora.social.AccountService.currentUid?.let { uid ->
+                runCatching { com.zenoscripter.vyora.social.ProfileRepository.get(uid)?.displayName }
+                    .getOrNull()?.takeIf { it.isNotBlank() }?.let(viewModel::updateUserName)
+            }
             kotlinx.coroutines.delay(120_000L)
         }
     }

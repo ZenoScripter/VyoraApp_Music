@@ -41,7 +41,7 @@ class OnboardingFlowTest {
     fun `flow advances through intro language appearance profile taste and youtube music`() {
         assertEquals(OnboardingStep.Language, OnboardingStep.Intro.next())
         assertEquals(OnboardingStep.Appearance, OnboardingStep.Language.next())
-        assertEquals(OnboardingStep.Profile, OnboardingStep.Appearance.next())
+        assertEquals(OnboardingStep.Taste, OnboardingStep.Appearance.next())
         assertEquals(OnboardingStep.Taste, OnboardingStep.Profile.next())
         assertEquals(OnboardingStep.YoutubeMusic, OnboardingStep.Taste.next())
         assertEquals(OnboardingStep.YoutubeMusic, OnboardingStep.YoutubeMusic.next())
@@ -53,7 +53,7 @@ class OnboardingFlowTest {
         assertEquals(OnboardingStep.Intro, OnboardingStep.Language.previous())
         assertEquals(OnboardingStep.Language, OnboardingStep.Appearance.previous())
         assertEquals(OnboardingStep.Appearance, OnboardingStep.Profile.previous())
-        assertEquals(OnboardingStep.Profile, OnboardingStep.Taste.previous())
+        assertEquals(OnboardingStep.Appearance, OnboardingStep.Taste.previous())
         assertEquals(OnboardingStep.Taste, OnboardingStep.YoutubeMusic.previous())
     }
 

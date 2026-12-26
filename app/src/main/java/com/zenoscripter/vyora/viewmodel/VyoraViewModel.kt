@@ -3733,7 +3733,9 @@ class VyoraViewModel(application: Application) : AndroidViewModel(application) {
         preferences.setUserName(name.trim())
         preferences.setOnboarded(tasteIds)
         preferences.setYoutubeMusicIntroSeen()
-        _state.update { it.copy(showOnboarding = false, youtubeMusicIntroPending = false, userName = name.trim()) }
+        _state.update { it.copy(showOnboarding = false, youtubeMusicIntroPending = false, userName = name.trim().ifBlank {
+            com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.displayName.orEmpty()
+        }) }
         applyLanguageContent(normalizedLanguage, refreshRemote = true)
     }
 

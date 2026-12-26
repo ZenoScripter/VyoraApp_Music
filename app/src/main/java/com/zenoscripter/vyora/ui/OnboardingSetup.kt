@@ -1265,7 +1265,7 @@ private fun SetupLanguageStage(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item(key = "setup-language-header") {
             Column(modifier = Modifier.padding(bottom = 18.dp)) {
@@ -1279,7 +1279,7 @@ private fun SetupLanguageStage(
                 language = language,
                 selected = language.code == selectedCode,
                 accent = accent,
-                shape = vyoraGroupedListShape(index, languages.size),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
                 onClick = { onLanguage(language.code) }
             )
         }
@@ -1301,34 +1301,40 @@ private fun SetupLanguageRow(
 ) {
     val animated = LocalAnimationsEnabled.current
     val container by animateColorAsState(
-        targetValue = if (selected) accent else SetupSurface,
-        animationSpec = if (animated) tween(220) else snap(),
+        targetValue = if (selected) accent.copy(alpha = 0.16f) else SetupSurface.copy(alpha = 0.6f),
+        animationSpec = if (animated) tween(260) else snap(),
         label = "setup-language-container"
+    )
+    val edge by animateColorAsState(
+        targetValue = if (selected) accent else SetupVeil.copy(alpha = 0.08f),
+        animationSpec = if (animated) tween(260) else snap(),
+        label = "setup-language-edge"
     )
     val flagMorph by animateFloatAsState(
         targetValue = if (selected) 1f else 0f,
         animationSpec = if (animated) spring(dampingRatio = 0.6f, stiffness = 380f) else snap(),
         label = "setup-language-flag"
     )
-    val contentColor = if (selected) SetupOnAccent else SetupInk
+    val contentColor = SetupInk
     Surface(
         color = container,
         shape = shape,
+        border = androidx.compose.foundation.BorderStroke(if (selected) 1.5.dp else 1.dp, edge),
         modifier = Modifier
             .fillMaxWidth()
             .semantics { this.selected = selected }
             .vyoraPressable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(40.dp)
                     .background(
-                        if (selected) SetupOnAccent.copy(alpha = 0.14f) else SetupVeil.copy(alpha = 0.06f),
+                        if (selected) accent.copy(alpha = 0.22f) else SetupVeil.copy(alpha = 0.06f),
                         VyoraMorphShape(SetupFlagMorph, flagMorph)
                     ),
                 contentAlignment = Alignment.Center
@@ -1339,16 +1345,16 @@ private fun SetupLanguageRow(
                 Text(
                     text = language.nativeName,
                     color = contentColor,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 if (!language.englishName.equals(language.nativeName, ignoreCase = true)) {
                     Text(
                         text = language.englishName,
-                        color = if (selected) SetupOnAccent.copy(alpha = 0.66f) else SetupMuted,
-                        fontSize = 13.sp,
+                        color = SetupMuted,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1360,7 +1366,9 @@ private fun SetupLanguageRow(
                 enter = scaleIn(spring(dampingRatio = 0.5f, stiffness = 420f)) + fadeIn(),
                 exit = scaleOut() + fadeOut()
             ) {
-                Icon(Icons.Rounded.Check, contentDescription = null, tint = SetupOnAccent, modifier = Modifier.size(22.dp))
+                Box(Modifier.size(26.dp).background(accent, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = SetupOnAccent, modifier = Modifier.size(17.dp))
+                }
             }
         }
     }
