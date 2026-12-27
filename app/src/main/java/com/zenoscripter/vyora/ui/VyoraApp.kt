@@ -2389,9 +2389,18 @@ fun VyoraApp(
     val rootOverlayOpen = otherRootOverlayOpen || state.showSettings || musicExperience != null
     com.zenoscripter.vyora.social.SocialChrome.openRadio = { viewModel.selectTab(VyoraTab.Radio) }
     val historyContext = LocalContext.current.applicationContext
+    val latestPulse by androidx.compose.runtime.rememberUpdatedState(state.listeningPulse)
     LaunchedEffect(Unit) {
         while (true) {
+            com.zenoscripter.vyora.data.CloudBackup.sync(historyContext, viewModel::restoreCloudBackup)
             com.zenoscripter.vyora.data.CloudHistory.sync(historyContext)
+            viewModel.reloadListeningPulse()
+            kotlinx.coroutines.delay(3_000L)
+            // Statistik kosong tidak boleh menimpa yang sudah tersimpan di akun.
+            com.zenoscripter.vyora.social.AccountService.currentUid?.let { uid ->
+                val pulse = latestPulse
+                if (pulse.last30Days.plays > 0) runCatching { com.zenoscripter.vyora.social.SocialExtras.publishStats(uid, pulse) }
+            }
             // Nama di aplikasi mengikuti nama tampilan akun.
             com.zenoscripter.vyora.social.AccountService.currentUid?.let { uid ->
                 runCatching { com.zenoscripter.vyora.social.ProfileRepository.get(uid)?.displayName }

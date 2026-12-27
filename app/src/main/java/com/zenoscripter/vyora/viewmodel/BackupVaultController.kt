@@ -44,6 +44,11 @@ internal class BackupVaultController(
         uiState.update { it.copy(backupSettings = normalized) }
     }
 
+    suspend fun restoreSilently(uri: Uri) {
+        backupManager.restoreFrom(uri)
+        afterRestore()
+    }
+
     fun createBackup(uri: Uri) {
         scope.launch {
             if (uiState.value.vaultStatus == VyoraVaultStatus.Running) return@launch

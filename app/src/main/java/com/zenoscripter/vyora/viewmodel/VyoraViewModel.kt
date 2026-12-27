@@ -4159,6 +4159,7 @@ class VyoraViewModel(application: Application) : AndroidViewModel(application) {
     fun cancelDownload(taskKey: String) = offlineDownloads.cancelDownload(taskKey)
 
     fun createBackup(uri: Uri) = backupVault.createBackup(uri)
+    suspend fun restoreCloudBackup(uri: Uri) = backupVault.restoreSilently(uri)
 
     fun backupNow() = backupVault.backupNow()
 
@@ -9474,6 +9475,8 @@ class VyoraViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun flushListenSession() = listeningSession.flushListenSession()
+
+    fun reloadListeningPulse() = refreshListeningPulse(force = true)
 
     private fun refreshListeningPulse(force: Boolean = false) {
         if (listeningPulseRefreshJob?.isActive == true) return

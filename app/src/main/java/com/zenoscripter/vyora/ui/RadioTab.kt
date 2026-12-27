@@ -80,6 +80,7 @@ internal fun vyoraBarTabs(
     localMode: Boolean = false
 ): List<VyoraTab> = when {
     localMode -> com.zenoscripter.vyora.data.locallibrary.localModeBarTabs(order)
+    radioReplacesSearch -> order.filterNot { it == VyoraTab.Radio || it == VyoraTab.Search }
     else -> order.filterNot { it == VyoraTab.Radio }
 }
 

@@ -30,14 +30,18 @@ object CloudHistory {
                 val owner = prefs.getString("owner", null)
                 // Ganti akun di HP yang sama: riwayat akun lama tidak ikut terunggah.
                 if (owner != uid) {
+                    // Dikosongkan hanya kalau akun lama sudah pernah tercadang, supaya tidak ada yang hilang.
+                    val backedUp = owner != null && prefs.getLong("up_$owner", 0L) > 0L
+                    if (backedUp) ListeningPulseStore(context).clear()
                     prefs.edit().putString("owner", uid)
-                        .putLong("floor", if (owner == null) 0L else System.currentTimeMillis())
+                        .putLong("floor", if (owner == null || backedUp) 0L else System.currentTimeMillis())
+                        .remove("restored2_$uid").remove("up_$uid")
                         .apply()
                 }
                 val months = FirebaseFirestore.getInstance().collection("history").document(uid).collection("months")
-                if (!prefs.getBoolean("restored_$uid", false)) {
+                if (!prefs.getBoolean("restored2_$uid", false)) {
                     restore(context, months.get(Source.SERVER).await().documents.map { it.data.orEmpty() })
-                    prefs.edit().putBoolean("restored_$uid", true).apply()
+                    prefs.edit().putBoolean("restored2_$uid", true).apply()
                 }
                 val now = System.currentTimeMillis()
                 // Mundur satu hari supaya sesi yang durasinya bertambah ikut diperbarui.
